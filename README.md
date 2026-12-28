@@ -1,5 +1,5 @@
-[README.md](https://github.com/user-attachments/files/36945748/README.md)
-BlocoHost 0.2.11-alpha
+[README.md](https://github.com/user-attachments/files/36946297/README.md)
+# BlocoHost 0.2.14-alpha
 
 Gerenciador local de servidores Minecraft Java Edition para Windows 64 bits (x86-64). Interface em português, em tema escuro, executada no navegador padrão em um endereço **local**. O programa não exige Go, Python ou Java previamente instalados: o Java adequado é baixado na primeira instalação.
 
@@ -47,7 +47,7 @@ Ambos podem coexistir; os endereços são independentes e podem ser salvos com o
 - Selecione a versão desejada; o BlocoHost prioriza o Server Pack vinculado, quando disponível. Sem Server Pack, tenta importar o manifesto da versão selecionada.
 - A chave é usada exclusivamente na seleção do catálogo online CurseForge. Arquivos locais ou da biblioteca não utilizam a API CurseForge. O manifesto local ainda informa a versão exata e o loader, quando presente.
 - Para importação local, use um ZIP de servidor pronto ou um ZIP com as pastas `mods`, `config`, `defaultconfigs`, `kubejs`, `datapacks` e outras pastas necessárias da instância já instalada oficialmente. Não inclua arquivos pessoais, saves desnecessários ou credenciais. Se não houver manifesto, escolha manualmente o Minecraft, o loader e o build exatos. Se houver manifesto e mods já presentes, a importação usa somente os arquivos locais, sem verificar que todos os mods referenciados estão presentes.
-- O download automático respeita a disponibilidade de URLs pela API; não contorna as restrições de distribuição. A importação detecta mods Fabric/Quilt que declaram explicitamente ambiente `client` e não os mantém na cópia do servidor. Mods sem metadados de ambiente podem exigir intervenção manual. Alguns packs requerem scripts próprios, arquivos ou datapacks em caminhos especiais; não há garantia de compatibilidade universal.
+- O download automático respeita a disponibilidade de URLs pela API; não contorna as restrições de distribuição. Na importação local de ZIP, os mods são preservados; o loader decide a compatibilidade. Em pacotes obtidos pelo catálogo online ou pelo formato MRPACK, mods Fabric/Quilt que declaram explicitamente ambiente `client` podem ser removidos da cópia do servidor. Mods sem metadados de ambiente podem exigir intervenção manual. Alguns packs requerem scripts próprios, arquivos ou datapacks em caminhos especiais; não há garantia de compatibilidade universal.
 
 ### Modrinth
 
@@ -180,3 +180,29 @@ Validação desta distribuição: testes Go com detector de corridas, análise `
 - Verificação preliminar dos IDs de mods e dependências obrigatórias em JARs locais, incluindo aliases e JARs internos declarados. É indicativa: não resolve restrições de versão nem substitui o Fabric Loader.
 - Após uma falha de inicialização Fabric, o diagnóstico destaca os IDs de dependências ausentes reportados pelo próprio loader, mantendo os registros detalhados.
 - Não baixa dependências aleatórias nem exige API CurseForge na importação local. Para reparar uma instância, abra Arquivos e complete mods/ com os arquivos da versão exata, ou crie outra instância com o pacote completo.
+
+## 0.2.12 — Importação completa de pastas e Forge oficial
+
+- Catálogo de builds Forge no repositório oficial vinculado ao site https://files.minecraftforge.net/net/minecraftforge/forge/. O build indicado pelo manifesto prevalece; sem manifesto, escolha o build exato ou deixe vazio para o recomendado/latest oficial. A versão Fabric nunca é convertida para Forge. O instalador oficial é executado em modo servidor (`--installServer`) e o programa utiliza os argumentos/JAR da coordenada instalada, sem selecionar arquivos de outros builds.
+- ZIP local: procura pastas de conteúdo em wrappers, preserva pastas específicas dos mods e combina overrides, confere SHA-256 dos JARs copiados e informa a quantidade em `mods/`. Conflitos de arquivos JAR com mesmo nome e conteúdo diferente são reportados. Não usa a API CurseForge nem baixa dependências ausentes. Não remove mods do ZIP local por heurística; mods de cliente incompatíveis podem exigir um Server Pack. O Fabric continua responsável pela verificação final.
+- Não copia bibliotecas/runtime/scripts de inicialização externos nem executa os scripts do ZIP. Isso evita substituir o loader oficial. Pastas de logs, backups e saves de cliente também não são importadas. Modpacks que dependem de scripts especiais ou não incluem dependências não são garantidos.
+- Crie nova instância para validar a importação; atualizar o aplicativo não reinstala automaticamente instâncias antigas. Faça backup antes de qualquer alteração no mundo.
+
+
+## 0.2.13 — Importar pasta do modpack instalado
+
+- Em Novo servidor, escolha **Escolher pasta instalada** e selecione a pasta da instância com `mods/`, por exemplo a pasta aberta pelo menu do CurseForge. Não use Exportar perfil, que pode conter apenas referências.
+- A versão e o loader são lidos de `minecraftinstance.json` ou `manifest.json`, quando disponíveis. Sem esses metadados, configure a versão e o loader corretos manualmente.
+- O inventário da origem e a verificação SHA-256 dos JARs são realizados antes de instalar o motor. Dependências Fabric ausentes detectadas interrompem a instalação com diagnóstico; o teste é preliminar e não garante compatibilidade completa.
+- A importação local não consulta a API CurseForge nem altera a pasta original. Não baixa JARs ausentes a partir de IDs sem autorização. Use a instância instalada ou o Server Pack oficial; modpacks que exigem scripts ou mods de cliente incompatíveis podem precisar de ajustes.
+- Os servidores existentes continuam na pasta de dados. Crie uma nova instância com o conteúdo completo.
+
+
+## 0.2.14 — Importador ZIP integral e arrastar/soltar
+
+- Arraste um ZIP/MRPACK na área da tela Novo servidor ou clique em Selecionar ZIP do computador. O pacote é guardado na biblioteca e selecionado automaticamente.
+- Prévia de metadados em subpastas; a instalação examina todo o ZIP, inclusive quando o manifesto e a pasta mods estão em diretórios diferentes. Quando o pacote não declara a versão/build exatos, informe os valores corretos.
+- Inventário recursivo dos JARs, incluindo pastas mods aninhadas, JARs soltos com metadados Fabric/Quilt/Forge/NeoForge e ZIPs internos reconhecidos como pacotes. Cada JAR distinto é copiado para mods e conferido por SHA-256. JARs internos de um mod não são separados. Não são usados scripts ou bibliotecas do motor do ZIP; o loader continua vindo de seus repositórios oficiais.
+- Configurações e pastas de conteúdo reconhecidas são preservadas; conflitos de JARs de mesmo nome com conteúdo diferente são reportados. Conteúdo de client-overrides é excluído de servidor. Limites de segurança: 20 GiB descompactados, 16 ZIPs internos e até 3 níveis de ZIP interno.
+- ZIP local usa somente os arquivos presentes, sem API CurseForge. MRPACK com referências pode precisar baixar arquivos via Modrinth. Manifestos não contêm os JARs; o log distingue JARs físicos e mods selecionados. Não é possível recuperar arquivos ausentes do ZIP apenas lendo o manifesto.
+- Validação: testes Go (inclusive 24 JARs em estrutura com manifesto separado, subpastas e ZIP interno), race detector, vet, testes JS, interface Chromium com API simulada e compilação cruzada Windows x64. Não foi testado o ZIP real do usuário nem a partida real no Windows.
