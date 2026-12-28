@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/36945748/README.md)
-# BlockHost# BlocoHost 0.2.11-alpha
+BlocoHost 0.2.11-alpha
 
 Gerenciador local de servidores Minecraft Java Edition para Windows 64 bits (x86-64). Interface em português, em tema escuro, executada no navegador padrão em um endereço **local**. O programa não exige Go, Python ou Java previamente instalados: o Java adequado é baixado na primeira instalação.
 
